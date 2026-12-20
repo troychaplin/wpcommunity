@@ -23,7 +23,8 @@ Vite + React Router 8.5.1 in framework mode, prerendered to static HTML (`ssr: f
   and c2b. The app supplies React Router's Link through `LinkProvider` in `src/app/root.tsx`.
 - Every component has a `ComponentName.stories.tsx` beside it, titled
   `Components/<Group>/<Spaced Name>` with the group from the inventory in
-  `docs/components/README.md` (add new groups to `storySort` in `.storybook/preview.ts`). Shared
+  `docs/components/README.md` (the sidebar sorts groups and components alphabetically through
+  `storySorts` in `.storybook/main.ts`, so new ones need no sort entry). Shared
   sample content lives in `src/stories/fixtures.ts`; reference static files with relative paths
   (`globe.svg`) so they resolve under the GitHub Pages base path.
 - Overview pages live in `src/stories/`: `About.mdx` and the Stylebook in `src/stories/stylebook/`,
@@ -36,8 +37,8 @@ Vite + React Router 8.5.1 in framework mode, prerendered to static HTML (`ssr: f
   inline data mapping. The homepage's section ids live in `src/patterns/home/sections.ts`.
 - Every pattern has a `PatternName.stories.tsx` beside it, titled `Patterns/<Page>/<Spaced Name>`,
   using `patternMeta` and `withPattern()` from `src/stories/patternDecorator.tsx` (set `title` and
-  `tags: ['!autodocs']` in the file itself; Storybook reads them statically). Add new pages and
-  patterns to the `Patterns` entry of `storySort`, in page order.
+  `tags: ['!autodocs']` in the file itself; Storybook reads them statically). Pages and patterns
+  sort alphabetically in the sidebar, like components.
 - Page templates live in `src/templates/`, titled `Overview/Templates`. They render the app's real
   route modules through React Router's `createRoutesStub` rather than re-composing the page, so
   they stay in sync with the site; give each template its own story export.

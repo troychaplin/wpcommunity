@@ -26,6 +26,26 @@ const config: StorybookConfig = {
         '@storybook/addon-mcp',
     ],
     staticDirs: ['../public'],
+    // Storybook 11 sorts the sidebar from here; it no longer reads `parameters.options.storySort`
+    // in preview.ts. The first entry is the page Storybook opens on, so Overview/About leads.
+    // Everything under Components and Patterns, groups and pages included, sorts alphabetically.
+    storySorts: [
+        {
+            method: 'alphabetical',
+            order: [
+                'Overview',
+                [
+                    'About',
+                    'Stylebook',
+                    ['Colors', 'Surfaces', 'Typography', 'Spacing', 'Effects', 'Content Flow'],
+                    'Templates',
+                ],
+                'Components',
+                'Patterns',
+                '*',
+            ],
+        },
+    ],
     framework: '@storybook/react-vite',
     typescript: {
         reactDocgen: 'react-docgen-typescript',

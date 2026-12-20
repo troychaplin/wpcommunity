@@ -1,7 +1,6 @@
-# esbuild (used by Storybook) runs a postinstall check of its platform binary
-onlyBuiltDependencies:
-  - esbuild
-
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
 # eslint-plugin-react 7.37.5 and eslint-plugin-jsx-a11y 6.10.2 are the latest releases and still
 # declare ESLint 9 at most, but they run on ESLint 10: neither calls the context methods ESLint 10
 # removed, in the rules eslint.config.mjs turns on (with the React version set
