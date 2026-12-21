@@ -1,19 +1,21 @@
 # Deployment
 
-The site is hosted on [Spacefast](https://spacefast.com) and will be served at
-`wpcommunity.ca`. Spacefast is connected to this GitHub repository and builds
-it itself:
+The site is hosted on [Spacefast](https://spacefast.com) and served at
+<https://wpcommunity.ca/>. Spacefast is connected to this GitHub repository and
+builds it itself:
 
 - **A push or merge to `main`** builds the site and publishes it live.
 - **A push to any other branch**, including a pull request's branch, builds a
   preview with its own URL. The live site doesn't change.
 
 There's no deploy token and no GitHub secret. The site's space is `wpcommunity`
-on the `troychaplin` team, live at <https://wpcommunity.space.fast/>.
+on the `troychaplin` team. Its Spacefast address,
+<https://wpcommunity.space.fast/>, redirects to the domain.
 
-> **Setup in progress.** The repository connection waits on GitHub access for
-> the Spacefast app ([step 3](#3-give-the-spacefast-app-access-to-the-repo)),
-> and the domain isn't connected yet ([step 5](#5-connect-the-domain)).
+> **The space is private.** Spaces start private, so a visitor who isn't signed
+> in to Spacefast with access gets a "This Space is private" page (status 403).
+> Opening it to everyone is a sharing setting on the space, separate from
+> deploying: see [Share and access](https://spacefast.com/docs/share).
 
 Day-to-day use (shipping, previews, rolling back) is in
 [releasing.md](releasing.md).
@@ -121,7 +123,8 @@ pnpm 12 adds two install-time checks, both configured in `pnpm-workspace.yaml`:
 
 ## One-time setup
 
-Steps 1 and 2 are done. Steps 3 to 5 aren't yet.
+All five steps are done (December 2026). They're kept for reference, for
+example to rebuild the setup on a new space.
 
 ### 1. Install the CLI and log in
 
@@ -170,7 +173,10 @@ sf git github repos 159369610 --team troychaplin
 sf git connect --space wpcommunity --provider github --repository troychaplin/wpcommunity --production-branch main
 ```
 
-From then on every push builds. To build `main` straight away without pushing:
+From then on every push builds. The first push after connecting failed with
+`repository_sync_failed`, because Spacefast hadn't copied the repository yet. A
+retry of that build worked (see the troubleshooting table in
+[releasing.md](releasing.md)). To build `main` straight away without pushing:
 
 ```bash
 sf git build --space wpcommunity --ref main --target production

@@ -106,6 +106,7 @@ Or open the failed run on the **Builds** page and choose **Retry build**.
 | Symptom | Cause / fix |
 | --- | --- |
 | A push to `main` built nothing | Open **Builds → Repository events** in the dashboard. `ignored` means auto-deploy is off for that branch (`sf git inspect --space wpcommunity`). No event at all means GitHub didn't notify Spacefast: check the app still has access to the repo. |
+| A build fails with `repository_sync_failed` before it starts | Spacefast couldn't fetch the commit from GitHub in time. The code isn't at fault. Retry that build: **Retry build** on the **Builds** page, or `sf builds retry <bld_…>`. Retry alone: running `sf git sync` as well queued a second build of an older commit, which raced the retry for live. |
 | `ERR_PNPM_OUTDATED_LOCKFILE` / `Cannot install with "frozen-lockfile"` | `package.json` changed without updating `pnpm-lock.yaml`. Run `pnpm install`, then commit both files. |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | A third-party dependency version is less than a day old. Wait until it's a day old, or pin an older version. `@troychaplin/*` packages are already exempt. |
 | `ERR_PNPM_IGNORED_BUILDS` | A new dependency has a build script nobody has reviewed. Run `pnpm approve-builds`, allow or deny it, and commit `pnpm-workspace.yaml`. |
