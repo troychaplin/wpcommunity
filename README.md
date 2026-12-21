@@ -58,4 +58,4 @@ The site is static, so "upcoming" means after the day of the build: a meetup tha
 
 ## Deploying
 
-Pushing a `v*` tag publishes `out/` to Spacefast through GitHub Actions. See [docs/deployment.md](docs/deployment.md) and [docs/releasing.md](docs/releasing.md).
+Spacefast is connected to this repository: every push to `main` is built and published live, and other branches get a preview URL. Build settings are in `sf.jsonc`. See [docs/deployment.md](docs/deployment.md) and [docs/releasing.md](docs/releasing.md).

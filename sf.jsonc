@@ -1,0 +1,11 @@
+// Spacefast reads this when it builds the repo after a push to main.
+// How deploys work: docs/deployment.md.
+{
+  "$schema": "https://spacefast.com/schemas/sf.schema.json",
+  "build": {
+    // `next build` writes the static export here (output: "export" in next.config.ts).
+    "outputDirectory": "out"
+  },
+  // No single-page-app fallback: an unknown URL gets Next's 404 page with a 404 status.
+  "fallback": { "path": "404.html", "status": 404 }
+}

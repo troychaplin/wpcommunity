@@ -1,125 +1,120 @@
 # Releasing
 
-A release is a `v*` git tag. Pushing one publishes the site to production. How
-that works is covered in [deployment.md](deployment.md).
+Shipping a change means getting it onto `main`. Spacefast builds every push to
+`main` and publishes it live. How that's set up is covered in
+[deployment.md](deployment.md).
 
-The site's Spacefast space is `wpcommunity`. Until the `SPACEFAST_TOKEN`
-secret is set up, a release fails at the publish step: see the note at the top
-of deployment.md.
+## Ship a change
 
-## Cut a release
-
-From an up-to-date `main` with a clean working tree:
+Work on a branch and open a pull request:
 
 ```bash
-pnpm version patch
+git switch -c my-change
 ```
 
 ```bash
-git push --follow-tags
+git push -u origin my-change
 ```
 
-`pnpm version` (pnpm hands this command to npm) bumps `version` in
-`package.json`, commits the change, and creates the matching `v` tag
-(`v0.0.4` → `v0.0.5`). Use `minor` or `major` in place of `patch` as needed.
-`--follow-tags` pushes the commit and the tag together. It refuses to run with
-uncommitted changes, so commit your work first.
+The pull request gets two things:
 
-Before tagging, run the same checks CI runs. That's quicker than waiting for a
-failed Action:
+- **CI** (lint, typecheck, build) from `.github/workflows/ci.yml`.
+- **A Spacefast preview** of the branch at its own URL. The live site doesn't
+  change. Spacefast can post the preview link as a comment on the pull request.
+
+Merge it, and the merge commit on `main` builds and goes live, usually within a
+few minutes. Pushing straight to `main` works too, but nothing checks lint
+first.
+
+Before pushing, run the same checks CI runs. That's quicker than waiting for a
+failed check:
 
 ```bash
-pnpm install --frozen-lockfile && pnpm lint && pnpm build
+pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm build
 ```
 
-Tagging by hand works too:
+### Version numbers and tags
+
+Tags no longer deploy anything, and nothing needs them. `pnpm version patch`
+still bumps `version` in `package.json` and creates a `v` tag if you want to
+mark a milestone. Spacefast numbers its own versions (`v1`, `v2`, …)
+separately from git tags.
+
+## Watch a build
+
+In the dashboard, open the `wpcommunity` space's **Builds** page. Each run shows
+its commit, a live log, and the version it produced. From the CLI:
 
 ```bash
-git tag v1.4.0
+sf builds list --space wpcommunity
 ```
 
 ```bash
-git push origin v1.4.0
+sf builds logs <bld_…> --follow
 ```
 
-## Watch it
-
-Open **Actions → Release** on GitHub. When the run finishes, its summary shows:
-
-| Field | Meaning |
-| --- | --- |
-| Live | The site's live URL |
-| Version | The Spacefast version label (`v12`, …), which counts separately from git tags |
-| Immutable URL | A permanent URL that keeps serving exactly this build |
-| Activation | Whether the version went live |
-
-A GitHub Release with generated notes is created for the tag.
-
-Run history from the CLI:
+See what's live and what each version came from:
 
 ```bash
-sf versions ls --space wpcommunity
+sf versions list --space wpcommunity
 ```
+
+A build whose output is byte-identical to what's live succeeds without making a
+new version. The dashboard shows **No changes. Reused v12.**
 
 ## Roll back
 
-Each publish is an immutable version, so rolling back restores an earlier build
-without rebuilding it.
+Each build is an immutable version, so rolling back restores an earlier build
+without rebuilding it:
 
 ```bash
-sf versions ls --space wpcommunity
+sf versions list --space wpcommunity
 ```
 
 ```bash
 sf rollback v11 --space wpcommunity
 ```
 
-The dashboard does the same thing from the space's version history.
+The dashboard does the same from the space's version history.
 
-A rollback changes what's live but leaves git alone. To make the next release
-include the fix, revert the bad commit on `main` and tag a new version.
+A rollback changes what's live but leaves git alone, and the next push to
+`main` goes live as usual. Revert the bad commit on `main` too, or the next push
+brings it back.
 
-## Re-publish a tag
+## Pause or rebuild
 
-If a run failed for a transient reason, such as a rate limit or a network
-error, either re-run the failed job from the Actions UI, or go to **Actions →
-Release → Run workflow** and pick the tag from the branch/tag selector. The
-workflow only publishes when it runs on a `v*` tag.
+Stop pushes to `main` from going live, for example during a migration:
 
-If the failure was in the code, such as a broken build or an out-of-sync lock
-file, don't move the tag. Fix it on `main` and release the next version. A
-failed tag published nothing, so leaving it behind is harmless.
+```bash
+sf git update --space wpcommunity --no-auto-deploy-production
+```
+
+Pushes are still recorded, but they queue no build. Use
+`--auto-deploy-production` to turn it back on. `--no-auto-deploy-previews` does
+the same for branch previews.
+
+Rebuild `main` by hand, for example after a transient failure:
+
+```bash
+sf git build --space wpcommunity --ref main --target production
+```
+
+Or open the failed run on the **Builds** page and choose **Retry build**.
 
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 | --- | --- |
-| Job succeeds, but the summary or diagnostics mention `noop_publish` | The build is byte-identical to what's live, so no new version was created. This counts as success. |
-| `ERR_PNPM_OUTDATED_LOCKFILE` / `Cannot install with "frozen-lockfile"` | `package.json` changed without updating `pnpm-lock.yaml`. Run `pnpm install`, then commit both files and release again. |
+| A push to `main` built nothing | Open **Builds → Repository events** in the dashboard. `ignored` means auto-deploy is off for that branch (`sf git inspect --space wpcommunity`). No event at all means GitHub didn't notify Spacefast: check the app still has access to the repo. |
+| `ERR_PNPM_OUTDATED_LOCKFILE` / `Cannot install with "frozen-lockfile"` | `package.json` changed without updating `pnpm-lock.yaml`. Run `pnpm install`, then commit both files. |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | A third-party dependency version is less than a day old. Wait until it's a day old, or pin an older version. `@troychaplin/*` packages are already exempt. |
 | `ERR_PNPM_IGNORED_BUILDS` | A new dependency has a build script nobody has reviewed. Run `pnpm approve-builds`, allow or deny it, and commit `pnpm-workspace.yaml`. |
-| `npm ci` errors or a `package-lock.json` reappears | Someone ran npm. Delete `package-lock.json` and use pnpm. |
-| `Cannot find module` for a platform binary (e.g. `…linux-x64-gnu.node`) | The lock file is missing Linux binaries. That's an npm lock file problem, which shouldn't happen with `pnpm-lock.yaml`. Check that the workflow still installs with pnpm. |
-| A new space (e.g. `out`) appears instead of updating the site | The publish step lost its `--space` flag. Restore it, then delete the stray space in the dashboard. |
-| `401` / `unauthorized` | `SPACEFAST_TOKEN` is missing, revoked, or wrong. See *Rotate the deploy token* below. |
-| `429` | Publish rate limit for the plan. Wait for the `Retry-After` period and re-run. |
+| `npm ci` runs, or a `package-lock.json` reappears | Someone ran npm, and Spacefast picks the install command from the lockfile it finds. Delete `package-lock.json` and use pnpm. |
+| The build passes locally but fails on Spacefast | Spacefast builds with Node 26, not the Node 22 in `.nvmrc`. Read the build log, then try the build locally under Node 26. |
+| Unknown URLs show the homepage instead of a 404 | `fallback` was removed from `sf.jsonc`, or `404.html` is missing from `out/`. |
 | Deep link like `/groups/ottawa` returns 404 | Check that `out/` contains `groups/ottawa.html` after `pnpm build`. Group pages are only built for slugs in `src/data/groups.json`. A page that uses a server-only feature is left out of a static export, and `next build` says why. |
+| A meetup that has passed still shows as upcoming | "Upcoming" is worked out at build time, and the site only rebuilds on a push. Push, or rebuild `main` by hand (see above). |
 | Domain not serving | `sf domains diagnostics wpcommunity.ca --space wpcommunity`. Usually a leftover `A` record or DNS hasn't propagated. |
 
-Failures from the CLI include a `code`, a `type` URL with recovery steps, and a
+CLI failures include a `code`, a `type` URL with recovery steps, and a
 `requestId`. Quote the `requestId` when contacting Spacefast support.
-
-## Rotate the deploy token
-
-Find the token's id:
-
-```bash
-sf deploy-tokens list wpcommunity
-```
-
-Then give it a new secret and send that straight to GitHub. The old secret stops
-working at once, so releases fail until the new one is in place:
-
-```bash
-sf deploy-tokens rotate <token-id> --space wpcommunity --show-secret --json | jq -r .data.token | gh secret set SPACEFAST_TOKEN
-```
