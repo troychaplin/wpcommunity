@@ -43,3 +43,6 @@ next-env.d.ts
 # the local link to the Spacefast Space (sf publish)
 /.spacefast/
 /.spacefast-*
+.spacefast/state.json
+.spacefast/.spacefast-*
+.spacefast/.space-link-*.tmp

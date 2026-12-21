@@ -3,9 +3,9 @@
 A release is a `v*` git tag. Pushing one publishes the site to production. How
 that works is covered in [deployment.md](deployment.md).
 
-Until the site has its own Spacefast space, a release fails at the publish
-step on purpose: see the note at the top of deployment.md. `<slug>` below means
-that space's slug.
+The site's Spacefast space is `wpcommunity`. Until the `SPACEFAST_TOKEN`
+secret is set up, a release fails at the publish step: see the note at the top
+of deployment.md.
 
 ## Cut a release
 
@@ -58,7 +58,7 @@ A GitHub Release with generated notes is created for the tag.
 Run history from the CLI:
 
 ```bash
-sf versions ls --space <slug>
+sf versions ls --space wpcommunity
 ```
 
 ## Roll back
@@ -67,11 +67,11 @@ Each publish is an immutable version, so rolling back restores an earlier build
 without rebuilding it.
 
 ```bash
-sf versions ls --space <slug>
+sf versions ls --space wpcommunity
 ```
 
 ```bash
-sf rollback v11 --space <slug>
+sf rollback v11 --space wpcommunity
 ```
 
 The dashboard does the same thing from the space's version history.
@@ -101,27 +101,25 @@ failed tag published nothing, so leaving it behind is harmless.
 | `npm ci` errors or a `package-lock.json` reappears | Someone ran npm. Delete `package-lock.json` and use pnpm. |
 | `Cannot find module` for a platform binary (e.g. `…linux-x64-gnu.node`) | The lock file is missing Linux binaries. That's an npm lock file problem, which shouldn't happen with `pnpm-lock.yaml`. Check that the workflow still installs with pnpm. |
 | A new space (e.g. `out`) appears instead of updating the site | The publish step lost its `--space` flag. Restore it, then delete the stray space in the dashboard. |
-| `401` / `unauthorized` | `SPACEFAST_TOKEN` is missing, revoked, or wrong. See *Rotate the API key* below. |
+| `401` / `unauthorized` | `SPACEFAST_TOKEN` is missing, revoked, or wrong. See *Rotate the deploy token* below. |
 | `429` | Publish rate limit for the plan. Wait for the `Retry-After` period and re-run. |
-| Deep link like `/example` returns 404 | Check that `out/` contains `example.html` after `pnpm build`. A page that uses a server-only feature is left out of a static export, and `next build` says why. |
-| Domain not serving | `sf domains diagnostics wpcommunity.ca --space <slug>`. Usually a leftover `A` record or DNS hasn't propagated. |
+| Deep link like `/groups/ottawa` returns 404 | Check that `out/` contains `groups/ottawa.html` after `pnpm build`. Group pages are only built for slugs in `src/data/groups.json`. A page that uses a server-only feature is left out of a static export, and `next build` says why. |
+| Domain not serving | `sf domains diagnostics wpcommunity.ca --space wpcommunity`. Usually a leftover `A` record or DNS hasn't propagated. |
 
 Failures from the CLI include a `code`, a `type` URL with recovery steps, and a
 `requestId`. Quote the `requestId` when contacting Spacefast support.
 
-## Rotate the API key
+## Rotate the deploy token
+
+Find the token's id:
 
 ```bash
-sf api-keys create --name "GitHub Actions publish" --preset ci_deploy
+sf deploy-tokens list wpcommunity
 ```
 
-Paste the new `sfa_…` value into the `SPACEFAST_TOKEN` secret, then revoke the
-old key:
+Then give it a new secret and send that straight to GitHub. The old secret stops
+working at once, so releases fail until the new one is in place:
 
 ```bash
-sf api-keys ls
-```
-
-```bash
-sf api-keys revoke <old-key-id>
+sf deploy-tokens rotate <token-id> --space wpcommunity --show-secret --json | jq -r .data.token | gh secret set SPACEFAST_TOKEN
 ```

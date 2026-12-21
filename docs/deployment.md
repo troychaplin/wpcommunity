@@ -4,11 +4,11 @@ The site will be hosted on [Spacefast](https://spacefast.com) and served at
 `wpcommunity.ca`. Production only changes when a version tag (`v*`) is pushed
 to GitHub. Pushes to `main` or any other branch deploy nothing.
 
-> **Not set up yet.** This site doesn't have its own Spacefast space yet. Until
-> it does, the workflow and the `deploy` script name the placeholder space
-> `SPACE_SLUG_TBD`. `--space` only finds an existing space and never creates
-> one, so a publish fails safely. Follow [One-time setup](#one-time-setup), then
-> replace the placeholder everywhere this doc lists it.
+> **Setup in progress.** The site's space is `wpcommunity` on the `troychaplin`
+> team, live at <https://wpcommunity.space.fast/>. It was created by a manual
+> publish. Tag releases fail at the publish step until the `SPACEFAST_TOKEN`
+> secret exists ([steps 3 and 4](#3-create-the-ci-token)), and the domain
+> isn't connected yet ([step 5](#5-connect-the-domain)).
 
 To cut a release, see [releasing.md](releasing.md).
 
@@ -22,7 +22,7 @@ GitHub Actions — .github/workflows/release.yml
   pnpm install --frozen-lockfile → pnpm lint → pnpm build → npm i -g spacefast
         │
         ▼
-sf publish ./out --space <slug> --prebuilt --spa false   (auth: SPACEFAST_TOKEN)
+sf publish ./out --space wpcommunity --prebuilt --spa false   (auth: SPACEFAST_TOKEN)
         │
         ▼
 Spacefast space for wpcommunity.ca
@@ -66,12 +66,12 @@ If you do connect the repository later, turn **Auto production** and **Auto
 previews** off, or branch pushes will deploy alongside tags. Check with:
 
 ```bash
-sf git ls --space <slug>
+sf git ls --space wpcommunity
 ```
 
 ### Static export, no SPA fallback
 
-`next build` writes one HTML file per page (`index.html`, `example.html`, …)
+`next build` writes one HTML file per page (`index.html`, `groups/ottawa.html`, …)
 plus `404.html`. `--spa false` keeps Spacefast's single-page-app fallback off,
 so an unknown URL gets the 404 page and status instead of the homepage. It's
 passed explicitly in both the workflow and the `deploy` script.
@@ -84,9 +84,9 @@ request-time route handlers, cookies and headers, rewrites and redirects in
 
 | Where | Name | Value |
 | --- | --- | --- |
-| GitHub → Settings → Secrets and variables → Actions → **Secrets** | `SPACEFAST_TOKEN` | A Spacefast API key (`sfa_…`) with the `ci_deploy` preset |
-| `.github/workflows/release.yml` | `--space SPACE_SLUG_TBD` | The target space, hard-coded in the publish step |
-| `package.json` → `deploy` script | `--space SPACE_SLUG_TBD` | The same space, for manual publishes |
+| GitHub → Settings → Secrets and variables → Actions → **Secrets** | `SPACEFAST_TOKEN` | A Spacefast deploy token (`sfm_…`) for the `wpcommunity` space, with live access |
+| `.github/workflows/release.yml` | `--space wpcommunity` | The target space, hard-coded in the publish step |
+| `package.json` → `deploy` script | `--space wpcommunity` | The same space, for manual publishes |
 
 The space is written into the workflow rather than read from a variable because
 a missing value doesn't fail: `sf publish` with no space creates a **new** space
@@ -106,12 +106,12 @@ exactly the versions that were committed. Only the `sf` CLI is installed with
 npm (`npm i -g spacefast`), which installs a global tool and doesn't touch the
 project's dependencies.
 
-The pinned version is pnpm 12, the same as the `parlour-ui` component library.
+The pinned version is pnpm 12.
 pnpm 12 adds two install-time checks, both configured in `pnpm-workspace.yaml`:
 
 - **Minimum release age.** pnpm refuses packages published less than a day ago,
   to guard against a freshly compromised release. `@troychaplin/*` packages are
-  exempt (`minimumReleaseAgeExclude`), so a new `parlour-ui` version can be used
+  exempt (`minimumReleaseAgeExclude`), so a new `@troychaplin/community-ui` version can be used
   immediately. Third-party packages still wait.
 - **Build scripts.** An install fails if any dependency has a build script that
   hasn't been explicitly allowed or denied. `allowBuilds` records each decision.
@@ -121,7 +121,7 @@ pnpm 12 adds two install-time checks, both configured in `pnpm-workspace.yaml`:
 
 ## One-time setup
 
-None of this is done for `wpcommunity.ca` yet.
+Steps 1 and 2 are done. Steps 3 to 5 aren't yet.
 
 ### 1. Install the CLI and log in
 
@@ -133,49 +133,62 @@ npm install -g spacefast
 sf login
 ```
 
-### 2. Create the space
+### 2. Create the space (done)
+
+The space was created by the first manual publish:
 
 ```bash
-pnpm build
+pnpm build && sf publish ./out --prebuilt --spa false --name "WP Community" --slug wpcommunity
 ```
+
+Spaces are private by default. Spacefast rejects chosen slugs that contain
+`wordpress`. The slug is written into the workflow and the `deploy` script.
+Check it with `sf spaces ls`. Don't run this command again: it would create
+another space.
+
+### 3. Create the CI token
+
+Use a deploy token scoped to this one space. A team API key would also work, but
+it can publish to every space on the team, including other sites.
 
 ```bash
-sf publish ./out --prebuilt --spa false --name "wpcommunity.ca" --access public
+sf deploy-tokens create --name github-release --space wpcommunity --live
 ```
 
-Spaces are private by default, and `--access public` makes this one public.
-Leave that flag off to keep it private until launch. The receipt shows the new
-space's slug. Spacefast rejects chosen slugs that contain `wordpress`, so let it
-generate one, or pick one with `--slug`. Put the slug in place of
-`SPACE_SLUG_TBD` in the workflow and the `deploy` script, and in place of
-`<slug>` in these docs. Check with `sf spaces ls`.
-
-### 3. Create the CI API key
-
-```bash
-sf api-keys create --name "GitHub Actions publish" --preset ci_deploy
-```
-
-`ci_deploy` can publish versions and nothing else. It can't manage keys,
-domains, members, or billing. The `sfa_…` secret prints **once**. Paste it
-straight into the GitHub secret below and don't save it anywhere else.
+`--live` lets it publish to the live channel as well as previews, which a
+release needs. The `sfm_…` token prints **once**. Paste it straight into the
+GitHub secret below and don't save it anywhere else.
 
 ### 4. Add the GitHub secret
 
 In the repository, go to **Settings → Secrets and variables → Actions → Secrets**
-→ New repository secret → `SPACEFAST_TOKEN` = the `sfa_…` key.
+→ New repository secret → `SPACEFAST_TOKEN` = the `sfm_…` token. Or, from the
+project folder:
+
+```bash
+gh secret set SPACEFAST_TOKEN
+```
+
+It asks you to paste the token, hides it as you paste, and keeps it out of your
+shell history. To do steps 3 and 4 in one go without the token ever appearing on
+screen:
+
+```bash
+sf deploy-tokens create --name github-release --space wpcommunity --live --show-secret --json | jq -r .data.token | gh secret set SPACEFAST_TOKEN
+```
 
 That's the only GitHub setting needed. The workflow reads `secrets.*` and
-`vars.*` separately, so a value saved under the wrong tab arrives empty.
+`vars.*` separately, so a value saved under the wrong tab arrives empty. To
+replace the token later, see `sf deploy-tokens rotate`.
 
 ### 5. Connect the domain
 
 A domain can serve only one space: if `sf domains add` or `sf domains check`
 asks to **move** the domain from its current space, it's already attached
-elsewhere. Run `sf domains ls --space <slug>` to confirm before you answer.
+elsewhere. Run `sf domains ls --space wpcommunity` to confirm before you answer.
 
 ```bash
-sf domains add wpcommunity.ca --space <slug> --role primary
+sf domains add wpcommunity.ca --space wpcommunity --role primary
 ```
 
 The command prints the DNS records to create at your DNS host: a `TXT`
@@ -190,7 +203,7 @@ Spacefast checks DNS on its own every 30 seconds or so for the first ten
 minutes. To check sooner:
 
 ```bash
-sf domains check wpcommunity.ca --space <slug>
+sf domains check wpcommunity.ca --space wpcommunity
 ```
 
 Once the domain is `verified` and SSL is `active`, `wpcommunity.ca` becomes
@@ -200,7 +213,7 @@ don't have to set that redirect up.
 If something is stuck:
 
 ```bash
-sf domains diagnostics wpcommunity.ca --space <slug>
+sf domains diagnostics wpcommunity.ca --space wpcommunity
 ```
 
 ### 6. Ship the first release
@@ -221,7 +234,7 @@ new space (see Configuration above).
 
 - [Publish from CI](https://spacefast.com/docs/ci)
 - [sf publish](https://spacefast.com/docs/cli/publish)
-- [API keys and tokens](https://spacefast.com/docs/api-keys)
+- [API keys and tokens](https://spacefast.com/docs/api-keys) (deploy tokens are near the end)
 - [Domains](https://spacefast.com/docs/domains)
 - [Git and GitHub connections](https://spacefast.com/docs/git)
 - [Next.js static exports](https://nextjs.org/docs/app/guides/static-exports)

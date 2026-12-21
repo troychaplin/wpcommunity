@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "serve out",
+    "start": "serve out --config ../serve.json",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "deploy": "pnpm build && sf publish ./out --prebuilt --spa false --space SPACE_SLUG_TBD"
+    "deploy": "pnpm build && sf publish ./out --prebuilt --spa false --space wpcommunity"
   },
   "dependencies": {
+    "@troychaplin/community-ui": "0.1.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

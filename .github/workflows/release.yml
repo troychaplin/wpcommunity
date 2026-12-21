@@ -40,10 +40,8 @@ jobs:
         env:
           SPACEFAST_TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
         # --space is pinned here on purpose: without it the CLI creates a new space.
-        # SPACE_SLUG_TBD is a placeholder until this site has its own space
-        # (docs/deployment.md). It matches no space, so the publish fails safely.
         run: |
-          sf publish ./out --space SPACE_SLUG_TBD --prebuilt --spa false \
+          sf publish ./out --space wpcommunity --prebuilt --spa false \
             --message "Release ${GITHUB_REF_NAME}" \
             --json > receipt.json
           {

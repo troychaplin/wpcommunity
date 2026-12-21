@@ -1,0 +1,37 @@
+/* Group page layout, from the community-ui Group template. Shared layout is in page-layout.css. */
+
+.group-page__body {
+  display: grid;
+  gap: var(--wpc--spacing-2x-large);
+}
+
+.group-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpc--spacing-2x-large);
+  min-width: 0;
+}
+
+.group-page__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpc--spacing-large);
+}
+
+/* On phones the next meetup gets its own band, pulled up over the hero's edge */
+.group-page__next {
+  margin-block-start: calc(var(--wpc--spacing-large) * -1);
+  position: relative;
+}
+
+@media (width > 960px) {
+  .group-page__next {
+    display: none;
+  }
+
+  /* Only groups with organizers have the aside column */
+  .group-page__body--with-aside {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+}

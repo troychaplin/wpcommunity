@@ -1,0 +1,59 @@
+/* Layout shared by the pages, from the community-ui templates. The components carry no outer
+   spacing, so the pages own it. Layout for one page sits beside it (home.css, group-page.css). */
+
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpc--spacing-x-large);
+}
+
+.page-stack--loose {
+  gap: var(--wpc--spacing-2x-large);
+}
+
+.page-center {
+  display: flex;
+  justify-content: center;
+}
+
+/* Cards on one side, a form on the other */
+.page-split {
+  display: grid;
+  gap: var(--wpc--spacing-large);
+}
+
+/* Cards stacked in one column of the split, each at its own height */
+.page-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpc--spacing-large);
+}
+
+/* Content the mobile designs leave out, or show on phones only */
+.desktop-only {
+  display: none;
+}
+
+@media (width > 600px) {
+  .mobile-only {
+    display: none;
+  }
+
+  .desktop-only {
+    display: revert;
+  }
+
+  .desktop-only.wpc-grid {
+    display: grid;
+  }
+
+  .desktop-only.page-stack {
+    display: flex;
+  }
+}
+
+@media (width > 960px) {
+  .page-split {
+    grid-template-columns: 5fr 7fr;
+  }
+}

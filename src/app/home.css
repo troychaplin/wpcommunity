@@ -1,0 +1,17 @@
+/* Homepage layout, from the community-ui Pages template. Shared layout is in page-layout.css. */
+
+.home-page__involved {
+  padding-block-end: var(--wpc--spacing-3x-large);
+}
+
+.home-page__faq {
+  display: grid;
+  gap: var(--wpc--spacing-x-large);
+}
+
+@media (width > 960px) {
+  .home-page__faq {
+    grid-template-columns: 4fr 7fr;
+    align-items: start;
+  }
+}
