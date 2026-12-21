@@ -4,34 +4,14 @@
     {
       "name": "dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "dev",
-        "--port",
-        "5173",
-        "--strictPort"
-      ],
-      "port": 5173
+      "runtimeArgs": ["dev"],
+      "port": 3000
     },
     {
       "name": "static-build",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "preview",
-        "--port",
-        "4173",
-        "--strictPort"
-      ],
+      "runtimeArgs": ["start", "--listen", "4173"],
       "port": 4173
-    },
-    {
-      "name": "storybook",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "storybook",
-        "--ci",
-        "--no-open"
-      ],
-      "port": 6006
     }
   ]
 }

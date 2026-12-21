@@ -1,55 +1,31 @@
 {
-  "name": "wpcommunity.ca",
+  "name": "wpcommunity",
   "version": "0.1.0",
-  "packageManager": "pnpm@12.21.0",
   "private": true,
-  "type": "module",
+  "packageManager": "pnpm@12.18.0",
   "scripts": {
-    "dev": "c2b generate && concurrently --names app,storybook --prefix-colors green,magenta --kill-others-on-fail \"react-router dev\" \"storybook dev -p 6006 --exact-port\"",
-    "react": "c2b generate && react-router dev",
-    "typecheck": "react-router typegen && tsc",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "serve out",
     "lint": "eslint",
-    "storybook": "c2b generate && storybook dev -p 6006",
-    "build": "c2b generate && react-router build",
-    "build-storybook": "c2b generate && storybook build",
-    "preview": "vite preview --outDir build/client",
-    "tokens": "c2b generate"
+    "typecheck": "next typegen && tsc --noEmit",
+    "deploy": "pnpm build && sf publish ./out --prebuilt --spa false --space SPACE_SLUG_TBD"
   },
   "dependencies": {
-    "@fontsource-variable/cormorant-garamond": "5.3.1",
-    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
-    "@fontsource/ibm-plex-mono": "5.3.2",
-    "isbot": "^5.2.6",
-    "lucide-react": "^1.94.0",
-    "modern-normalize": "^3.0.1",
+    "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-router": "8.5.5"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@react-router/dev": "8.5.5",
-    "@storybook/addon-a11y": "11.0.7",
-    "@storybook/addon-docs": "11.0.7",
-    "@storybook/addon-mcp": "11.0.7",
-    "@storybook/react-vite": "11.0.7",
-    "@troychaplin/component2block": "^0.9.0",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
-    "concurrently": "^10.1.0",
-    "eslint": "^10.17.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-storybook": "11.0.7",
-    "globals": "^17.15.0",
-    "remark-gfm": "^4.0.1",
-    "sass": "^2.2.0",
-    "storybook": "11.0.7",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "8.76.0",
-    "vite": "8.4.4"
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "serve": "^14",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -13,13 +13,12 @@
 # testing
 /coverage
 
-# react-router
-/build/
-/.react-router/
+# next.js
+/.next/
+/out/
 
-# storybook
-/storybook-static/
-*storybook.log
+# production
+/build
 
 # misc
 .DS_Store
@@ -34,8 +33,13 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# vercel
+.vercel
+
 # typescript
 *.tsbuildinfo
+next-env.d.ts
 
-# component2block WordPress outputs (not used by the site)
-/.c2b
+# the local link to the Spacefast Space (sf publish)
+/.spacefast/
+/.spacefast-*

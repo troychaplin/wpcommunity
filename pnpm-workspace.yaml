@@ -1,11 +1,10 @@
+# pnpm 12 refuses packages published less than a day ago (minimumReleaseAge).
+# Our own packages are exempt so a fresh parlour-ui release can be used right away.
+minimumReleaseAgeExclude:
+  - '@troychaplin/*'
+
+# pnpm 12 fails the install on any unreviewed build script. Both of these ship
+# prebuilt binaries, so their scripts aren't needed (create-next-app skips them too).
 allowBuilds:
-  '@parcel/watcher': false
-  esbuild: false
-# eslint-plugin-react 7.37.5 and eslint-plugin-jsx-a11y 6.10.2 are the latest releases and still
-# declare ESLint 9 at most, but they run on ESLint 10: neither calls the context methods ESLint 10
-# removed, in the rules eslint.config.mjs turns on (with the React version set
-# explicitly there). Drop these once they declare ESLint 10.
-peerDependencyRules:
-  allowedVersions:
-    eslint-plugin-react>eslint: '^10'
-    eslint-plugin-jsx-a11y>eslint: '^10'
+  sharp: false
+  unrs-resolver: false
